@@ -1,0 +1,26 @@
+import streamlit as st
+from engine import generate_ai_clip, create_final_video, apply_effects
+
+st.title("🎬 AI 30-Sec Video Pro")
+
+# Sidebar for Settings
+st.sidebar.header("Video Settings")
+transition_style = st.sidebar.selectbox("Transition", ["Crossfade", "Slide", "None"])
+filter_style = st.sidebar.selectbox("Filter", ["None", "B&W", "Vintage", "Cinematic"])
+
+# User Inputs
+prompt = st.text_area("What is the video about?", "A futuristic city in the clouds...")
+uploaded_img = st.file_uploader("Upload reference image (Optional)", type=['jpg', 'png'])
+
+if st.button("Generate Video"):
+    with st.spinner("AI is dreaming up your video..."):
+        # 1. Generate 6 segments of 5 seconds each to make 30s
+        clip_path = generate_ai_clip(prompt, uploaded_img)
+        
+        # 2. (Simplified) Assume we use the AI clip and apply filters
+        # In a full app, you'd generate multiple prompts for variety
+        final_path = create_final_video([clip_path] * 6, transition_style)
+        
+        st.video(final_path)
+        st.success("Video Ready for Download!")
+
